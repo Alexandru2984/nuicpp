@@ -42,8 +42,8 @@ jobs:
 
       - name: Install native tooling
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             cppcheck \
             libcpp-httplib-dev \
             libpq-dev \
