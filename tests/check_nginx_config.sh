@@ -38,6 +38,7 @@ require_count() {
 # route must carry correlation, and bearer capabilities must use the redacted
 # log format.
 require_count "$VHOST" 'location ^~ /.well-known/acme-challenge/' 2
+require_text "$VHOST" 'include snippets/block-dotfiles.conf;'
 require_text "$VHOST" "set \$nuicpp_origin_allowed \$from_cloudflare_origin;"
 require_count "$VHOST" "proxy_set_header X-Request-ID \$request_id;" 6
 require_text "$VHOST" 'location = /metrics {'
@@ -88,6 +89,12 @@ CERT="$TMP_DIR/fullchain.pem"
 KEY="$TMP_DIR/privkey.pem"
 RENDERED_VHOST="$TMP_DIR/nuicpp.micutu.com.conf"
 TEST_CONFIG="$TMP_DIR/nginx.conf"
+
+# Match the shared host snippet, including the well-known exception.
+mkdir -p "$TMP_DIR/snippets"
+cat > "$TMP_DIR/snippets/block-dotfiles.conf" <<'NGINX'
+location ~ /\.(?!well-known).* { deny all; access_log off; log_not_found off; }
+NGINX
 
 # nginx validates certificate material while parsing. Generate an ephemeral
 # self-signed pair and replace only host-specific filesystem paths; directives,
