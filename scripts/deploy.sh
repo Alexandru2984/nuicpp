@@ -47,7 +47,11 @@ sudo env -i PATH="$DEPLOY_COMMAND_PATH" ./build/nuigraph-studio check-config "$T
 # Live suites mutate data. Migrate and use only the dedicated test database;
 # REQUIRE turns missing/unavailable prerequisites into a deploy failure.
 sudo env -i PATH="$DEPLOY_COMMAND_PATH" ENV_FILE="$TEST_CONFIG" ./scripts/migrate.sh
+# The suites run as root because only root can read the test config. Root has neither
+# the operator's Chromium nor Git's trust in a checkout that another user owns.
 sudo env -i PATH="$DEPLOY_COMMAND_PATH" ENV_FILE="$TEST_CONFIG" NUIGRAPH_REQUIRE_LIVE_TESTS=1 \
+  PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" \
+  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$ROOT_DIR" \
   ctest --test-dir build --output-on-failure
 node scripts/generate_sbom.mjs build/sbom
 
